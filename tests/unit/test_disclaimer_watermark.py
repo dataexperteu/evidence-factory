@@ -15,6 +15,7 @@ the disclaimer survives, so a future change cannot silently drop the watermark.
 """
 
 import io
+import re
 from datetime import UTC, datetime
 
 import pytest
@@ -39,7 +40,9 @@ def test_email_disclaimer_round_trips_via_header():
     out = write_email(brief, disclaimer=DISCLAIMER)
     parsed = mailparser.parse_from_bytes(out.payload)
     headers = {k.lower(): v for k, v in parsed.headers.items()}
-    assert headers["x-synthetic-evidence"] == DISCLAIMER
+    # Recent mail-parser releases return a long header still folded (RFC 5322 2.2.3).
+    unfolded = re.sub(r"\r?\n(?=[ \t])", "", headers["x-synthetic-evidence"])
+    assert unfolded == DISCLAIMER
 
 
 def test_pdf_disclaimer_round_trips_via_keywords():
