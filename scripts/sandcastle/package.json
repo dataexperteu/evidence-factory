@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@ai-hero/sandcastle": "^0.5.10",
+    "@ai-hero/sandcastle": "^0.20.0",
     "@types/node": "^25.9.1",
     "tsx": "^4.19.2",
     "typescript": "^5.9.3"
