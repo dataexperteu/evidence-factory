@@ -25,6 +25,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import threading
 import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -308,7 +309,9 @@ def _disclaimer_present(path: str, payload: bytes, disclaimer: str) -> bool:
 
         parsed = mailparser.parse_from_bytes(payload)
         headers = {k.lower(): v for k, v in parsed.headers.items()}
-        return disclaimer in headers.get("x-synthetic-evidence", "")
+        # Recent mail-parser releases return a long header still folded (RFC 5322 2.2.3).
+        unfolded = re.sub(r"\r?\n(?=[ \t])", "", headers.get("x-synthetic-evidence", ""))
+        return disclaimer in unfolded
     if path.endswith(".pdf"):
         import pypdf
 
